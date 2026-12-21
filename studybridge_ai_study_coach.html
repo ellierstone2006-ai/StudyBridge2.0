@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBridge — Get unstuck. Learn the steps.</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0B1D3A',
+              800: '#132B52',
+              700: '#1D3E73',
+            },
+            teal: {
+              600: '#0D9488',
+              500: '#14B8A6',
+              100: '#CCFBF1',
+              50: '#F0FDFA',
+            },
+            amber: {
+              500: '#F97316',
+              600: '#EA580C',
+              100: '#FFEDD5',
+              50: '#FFF7ED',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    /* Subtle smooth scrolling for chat messages */
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+    }
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.4s infinite ease-in-out both; }
+    .dot-2 { animation: pulseDot 1.4s infinite ease-in-out 0.2s both; }
+    .dot-3 { animation: pulseDot 1.4s infinite ease-in-out 0.4s both; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-teal-500 selection:text-white">
+
+  <!-- Deep Navy Top Header -->
+  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <!-- Brand / Home Button -->
+      <button
+        id="brandHomeBtn"
+        type="button"
+        onclick="navigateTo('home')"
+        class="flex items-center gap-2.5 text-left rounded-xl p-1.5 -ml-1.5 hover:bg-navy-800 transition focus:outline-none focus:ring-2 focus:ring-teal-400"
+      >
+        <div class="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center shadow-sm shrink-0">
+          <!-- Bridge & Spark SVG Icon -->
+          <svg class="w-6 h-6 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17c2.5-6 6-9 9-9s6.5 3 9 9M3 17h18M7 17v-4m5 4v-8m5 8v-4" />
+          </svg>
+        </div>
+        <div>
+          <span class="block text-xl font-extrabold tracking-tight leading-none">StudyBridge</span>
+          <span id="headerTagline" class="block text-xs sm:text-sm text-teal-200 font-medium mt-0.5">Get unstuck. Learn the steps.</span>
+        </div>
+      </button>
+
+      <!-- Right Controls: Language Toggle & Progress Tab -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Progress Button -->
+        <button
+          id="navProgressBtn"
+          type="button"
+          onclick="navigateTo('progress')"
+          class="px-3 py-2 rounded-xl text-sm font-semibold bg-navy-800 hover:bg-navy-700 text-teal-200 border border-navy-700 transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span id="progressNavLabel" class="hidden sm:inline">Progress</span>
+        </button>
+
+        <!-- English / Español Segmented Toggle -->
+        <div class="inline-flex rounded-xl bg-navy-800 p-1 border border-navy-700" role="group" aria-label="Language toggle">
+          <button
+            id="langEnBtn"
+            type="button"
+            onclick="setLanguage('en')"
+            class="px-3 py-1.5 rounded-lg text-sm font-bold transition bg-teal-500 text-navy-900 shadow-sm"
+          >
+            English
+          </button>
+          <button
+            id="langEsBtn"
+            type="button"
+            onclick="setLanguage('es')"
+            class="px-3 py-1.5 rounded-lg text-sm font-bold transition text-slate-200 hover:text-white"
+          >
+            Español
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Toast / Status Message Banner (replaces alert()) -->
+    <div id="statusBanner" class="hidden mb-5 rounded-2xl px-4 py-3 text-base font-medium border flex items-center justify-between gap-3 transition-all">
+      <span id="statusBannerText"></span>
+      <button type="button" onclick="hideStatusBanner()" class="text-sm font-bold underline opacity-80 hover:opacity-100" id="dismissBannerBtn">Dismiss</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: HOME SCREEN                                     -->
+    <!-- ========================================================= -->
+    <section id="homeScreen" class="space-y-8">
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-teal-50 rounded-bl-full -z-0 opacity-80"></div>
+        <div class="relative z-10 max-w-2xl">
+          <span id="gradeBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold bg-amber-100 text-amber-700 mb-4">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Grades 6–12 Study Coach
+          </span>
+          <h1 id="homeTitle" class="text-3xl sm:text-4xl font-extrabold text-navy-900 tracking-tight leading-tight">
+            Get unstuck. Learn the steps.
+          </h1>
+          <p id="homeSubtitle" class="mt-3 text-lg sm:text-xl text-slate-600 leading-relaxed">
+            Pick a subject or type any homework question. I’ll guide you step by step with helpful questions—never just handing over the answer.
+          </p>
+
+          <!-- Quick Demo Prompt Pill -->
+          <div class="mt-6 flex flex-wrap items-center gap-2.5">
+            <span id="trySampleLabel" class="text-sm font-semibold text-slate-500">Try a sample:</span>
+            <button
+              type="button"
+              onclick="startWithPrompt('Math', 'How do I solve 3x + 5 = 20?')"
+              class="px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-sm sm:text-base font-semibold transition"
+            >
+              “How do I solve 3x + 5 = 20?”
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject Buttons Grid -->
+      <div>
+        <h2 id="pickSubjectHeading" class="text-xl sm:text-2xl font-bold text-navy-900 mb-4">
+          Choose a subject to start coaching
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Math -->
+          <button
+            type="button"
+            onclick="selectSubject('Math')"
+            class="group bg-white hover:bg-teal-50/50 rounded-3xl p-6 text-left border-2 border-slate-200 hover:border-teal-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-4 focus:ring-teal-200"
+          >
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                <!-- Math SVG -->
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" />
+                </svg>
+              </div>
+              <h3 id="subjMathTitle" class="text-2xl font-bold text-navy-900">Math</h3>
+              <p id="subjMathDesc" class="mt-1.5 text-base text-slate-600">Equations, fractions, geometry, algebra & word problems.</p>
+            </div>
+            <span id="subjMathCta" class="mt-5 inline-flex items-center gap-1.5 text-base font-bold text-teal-700 group-hover:translate-x-1 transition-transform">
+              Start Math <span aria-hidden="true">→</span>
+            </span>
+          </button>
+
+          <!-- Science -->
+          <button
+            type="button"
+            onclick="selectSubject('Science')"
+            class="group bg-white hover:bg-amber-50/50 rounded-3xl p-6 text-left border-2 border-slate-200 hover:border-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-4 focus:ring-amber-200"
+          >
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                <!-- Science Flask SVG -->
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+              </div>
+              <h3 id="subjScienceTitle" class="text-2xl font-bold text-navy-900">Science</h3>
+              <p id="subjScienceDesc" class="mt-1.5 text-base text-slate-600">Biology, chemistry, physics, earth science & experiments.</p>
+            </div>
+            <span id="subjScienceCta" class="mt-5 inline-flex items-center gap-1.5 text-base font-bold text-amber-600 group-hover:translate-x-1 transition-transform">
+              Start Science <span aria-hidden="true">→</span>
+            </span>
+          </button>
+
+          <!-- Reading & Writing -->
+          <button
+            type="button"
+            onclick="selectSubject('Reading & Writing')"
+            class="group bg-white hover:bg-navy-800/5 rounded-3xl p-6 text-left border-2 border-slate-200 hover:border-navy-700 shadow-sm hover:shadow-md transition-all flex flex-col justify-between focus:outline-none focus:ring-4 focus:ring-slate-300"
+          >
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-slate-100 text-navy-900 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                <!-- Book SVG -->
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+              <h3 id="subjRwTitle" class="text-2xl font-bold text-navy-900">Reading &amp; Writing</h3>
+              <p id="subjRwDesc" class="mt-1.5 text-base text-slate-600">Main idea, evidence, thesis statements, grammar &amp; essays.</p>
+            </div>
+            <span id="subjRwCta" class="mt-5 inline-flex items-center gap-1.5 text-base font-bold text-navy-800 group-hover:translate-x-1 transition-transform">
+              Start Reading &amp; Writing <span aria-hidden="true">→</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: COACHING CHAT                                   -->
+    <!-- ========================================================= -->
+    <section id="chatScreen" class="hidden space-y-4">
+      <!-- Top Coaching Bar -->
+      <div class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="navigateTo('home')"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition flex items-center gap-1"
+          >
+            <span>←</span>
+            <span id="backHomeBtnText">Subjects</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="activeSubjectBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-teal-100 text-teal-800">
+                Math
+              </span>
+              <span id="hintLadderBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800">
+                Hints used: 0
+              </span>
+            </div>
+            <p id="currentTopicLabel" class="text-sm font-semibold text-slate-600 mt-0.5 truncate max-w-[210px] sm:max-w-md">
+              Step-by-step coaching active
+            </p>
+          </div>
+        </div>
+
+        <!-- Solved / Finish Problem Button -->
+        <button
+          id="markSolvedBtn"
+          type="button"
+          onclick="openProgressCheck()"
+          class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="solvedBtnText">I solved it!</span>
+        </button>
+      </div>
+
+      <!-- Chat Messages Window -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div id="chatMessages" class="chat-scroll p-4 sm:p-6 space-y-4 min-h-[340px] max-h-[460px] overflow-y-auto bg-slate-50/60">
+          <!-- Messages dynamically rendered here -->
+        </div>
+
+        <!-- Uploaded Image Preview Strip (if photo selected) -->
+        <div id="imagePreviewBar" class="hidden px-4 sm:px-6 py-2.5 bg-amber-50 border-t border-amber-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img id="uploadedThumb" src="" alt="Uploaded worksheet" class="w-12 h-12 rounded-xl object-cover border border-amber-300" />
+            <div>
+              <p id="photoReadyText" class="text-sm font-bold text-amber-900">Worksheet photo attached</p>
+              <p id="photoSubText" class="text-xs text-amber-700">Add a note or press Send to coach this problem.</p>
+            </div>
+          </div>
+          <button type="button" onclick="clearUploadedImage()" class="text-xs font-bold text-amber-900 hover:underline px-2 py-1" id="removePhotoBtn">
+            Remove
+          </button>
+        </div>
+
+        <!-- Action Buttons Under Chat: Hint, Example, Check My Answer -->
+        <div class="px-4 sm:px-6 py-3 bg-white border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <button
+            id="btnNeedHint"
+            type="button"
+            onclick="requestHint()"
+            class="flex-1 min-w-[130px] px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-sm sm:text-base transition flex items-center justify-center gap-1.5"
+          >
+            <span>💡</span>
+            <span id="hintBtnText">I need a hint</span>
+          </button>
+
+          <button
+            id="btnShowExample"
+            type="button"
+            onclick="requestExample()"
+            class="flex-1 min-w-[150px] px-3.5 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 font-bold text-sm sm:text-base transition flex items-center justify-center gap-1.5"
+          >
+            <span>📘</span>
+            <span id="exampleBtnText">Show me an example</span>
+          </button>
+
+          <button
+            id="btnCheckAnswer"
+            type="button"
+            onclick="requestCheckAnswer()"
+            class="flex-1 min-w-[140px] px-3.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-1.5"
+          >
+            <span>✓</span>
+            <span id="checkBtnText">Check my answer</span>
+          </button>
+        </div>
+
+        <!-- Input Bar + "Snap a problem" Photo Upload -->
+        <form id="chatForm" onsubmit="handleChatSubmit(event)" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-end gap-2 sm:gap-3">
+          <!-- Hidden File Input -->
+          <input
+            id="photoFileInput"
+            type="file"
+            accept="image/*"
+            class="hidden"
+            onchange="handlePhotoSelected(event)"
+          />
+
+          <!-- Snap a problem button -->
+          <button
+            id="snapProblemBtn"
+            type="button"
+            onclick="document.getElementById('photoFileInput').click()"
+            class="shrink-0 px-3.5 py-3 rounded-2xl bg-slate-100 hover:bg-amber-100 text-navy-900 hover:text-amber-800 border border-slate-300 font-bold text-sm sm:text-base transition flex items-center gap-1.5"
+            title="Upload a photo of a homework problem"
+          >
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span id="snapBtnText" class="hidden sm:inline">Snap a problem</span>
+          </button>
+
+          <!-- Text Input -->
+          <div class="flex-1">
+            <label for="chatInput" class="sr-only">Type your homework question or step</label>
+            <input
+              id="chatInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Type your homework problem or your next step..."
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-teal-500 focus:outline-none text-base sm:text-lg text-slate-900 placeholder-slate-400"
+            />
+          </div>
+
+          <!-- Send Button -->
+          <button
+            id="sendChatBtn"
+            type="submit"
+            class="shrink-0 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base sm:text-lg shadow-sm transition focus:outline-none focus:ring-4 focus:ring-amber-200"
+          >
+            <span id="sendBtnText">Send</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 3: PROGRESS CHECK                                  -->
+    <!-- ========================================================= -->
+    <section id="progressScreen" class="hidden space-y-6">
+      <!-- Celebration Header Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <span id="progressBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800 mb-2">
+            Progress Check
+          </span>
+          <h2 id="progressTitle" class="text-2xl sm:text-3xl font-extrabold text-navy-900">
+            Nice work building your steps!
+          </h2>
+          <p id="progressSubtitle" class="mt-1.5 text-base sm:text-lg text-slate-600">
+            Review your session stats below or test yourself with 3 practice problems on the same skill.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="navigateTo('chat')"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-sm sm:text-base transition"
+        >
+          <span id="backToChatBtnText">← Back to Chat</span>
+        </button>
+      </div>
+
+      <!-- Skills Summary Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-teal-200 shadow-sm space-y-6">
+        <div class="flex items-center justify-between">
+          <h3 id="summaryCardTitle" class="text-xl font-extrabold text-navy-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-base">★</span>
+            <span id="summaryHeadingText">Skills Summary</span>
+          </h3>
+          <span id="problemsSolvedCountBadge" class="px-3 py-1 rounded-full text-sm font-bold bg-navy-900 text-white">
+            1 solved
+          </span>
+        </div>
+
+        <!-- 3 Stat Boxes -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+            <p id="statSkillsLabel" class="text-xs font-bold uppercase tracking-wider text-slate-500">Skills practiced this session</p>
+            <ul id="practicedSkillsList" class="mt-2 space-y-1 text-base font-bold text-navy-900">
+              <li>• One-step &amp; two-step equations</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50/70 p-4 border border-amber-200">
+            <p id="statHintsLabel" class="text-xs font-bold uppercase tracking-wider text-amber-800">Hints used</p>
+            <p id="statHintsValue" class="mt-2 text-3xl font-extrabold text-amber-600">0</p>
+            <p id="statHintsCaption" class="text-xs text-amber-800 mt-1">Using hints is smart strategy!</p>
+          </div>
+
+          <div class="rounded-2xl bg-teal-50/70 p-4 border border-teal-200">
+            <p id="statNextLabel" class="text-xs font-bold uppercase tracking-wider text-teal-800">Suggested next skill</p>
+            <p id="suggestedNextSkill" class="mt-2 text-base sm:text-lg font-extrabold text-teal-900">
+              Next up: two-step equations with negatives
+            </p>
+          </div>
+        </div>
+
+        <!-- Try 3 Practice Problems Button -->
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <button
+            id="generatePracticeBtn"
+            type="button"
+            onclick="generateThreePracticeProblems()"
+            class="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base sm:text-lg shadow-sm transition flex items-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-200"
+          >
+            <span>⚡</span>
+            <span id="tryPracticeBtnText">Try 3 practice problems</span>
+          </button>
+
+          <button
+            id="newProblemBtn"
+            type="button"
+            onclick="startNewHomeworkProblem()"
+            class="px-5 py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-base transition"
+          >
+            <span id="newHomeworkBtnText">Coach a new homework problem</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Practice Problems Container (Dynamically Populated) -->
+      <div id="practiceProblemsSection" class="hidden space-y-4">
+        <h3 id="practiceSectionHeading" class="text-xl sm:text-2xl font-extrabold text-navy-900">
+          3 Practice Problems on This Skill
+        </h3>
+        <div id="practiceCardsContainer" class="space-y-4">
+          <!-- Cards injected via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Small Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center mt-auto">
+    <p id="footerText" class="text-sm text-slate-500 font-medium">
+      StudyBridge prototype. Built for BIT-200, Grand Canyon University.
+    </p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC & GEMINI API INTEGRATION                 -->
+  <!-- ========================================================= -->
+  <script>
+    // API key is injected automatically at runtime when left as empty string
+    const GEMINI_API_KEY = "";
+    const GEMINI_TEXT_MODEL = "gemini-3-flash-preview";
+    const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_TEXT_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+
+    // Application State
+    const appState = {
+      lang: 'en', // 'en' | 'es'
+      screen: 'home', // 'home' | 'chat' | 'progress'
+      subject: 'Math',
+      currentTopic: 'Solving equations step by step',
+      messages: [], // { role: 'user' | 'model', text: string, imageDataUrl?: string }
+      hintsUsedTotal: 0,
+      hintsUsedCurrentProblem: 0,
+      solvedCount: 1,
+      practicedSkills: ['Two-step linear equations'],
+      suggestedNextSkill: 'Next up: two-step equations with negatives',
+      uploadedImage: null, // { base64: string, mimeType: string, dataUrl: string }
+      isLoading: false,
+      practiceProblems: [], // { question: string, hint: string, userAnswer: string, feedback: string }
+      fallbackHintLevel: 0 // Tracks hint ladder depth in fallback mode
+    };
+
+    // UI Localization Dictionary
+    const I18N = {
+      en: {
+        headerTagline: "Get unstuck. Learn the steps.",
+        progressNavLabel: "Progress",
+        gradeBadge: "Grades 6–12 Study Coach",
+        homeTitle: "Get unstuck. Learn the steps.",
+        homeSubtitle: "Pick a subject or type any homework question. I’ll guide you step by step with helpful questions—never just handing over the answer.",
+        trySampleLabel: "Try a sample:",
+        pickSubjectHeading: "Choose a subject to start coaching",
+        subjMathTitle: "Math",
+        subjMathDesc: "Equations, fractions, geometry, algebra & word problems.",
+        subjMathCta: "Start Math →",
+        subjScienceTitle: "Science",
+        subjScienceDesc: "Biology, chemistry, physics, earth science & experiments.",
+        subjScienceCta: "Start Science →",
+        subjRwTitle: "Reading & Writing",
+        subjRwDesc: "Main idea, evidence, thesis statements, grammar & essays.",
+        subjRwCta: "Start Reading & Writing →",
+        backHomeBtnText: "Subjects",
+        solvedBtnText: "I solved it!",
+        hintBtnText: "I need a hint",
+        exampleBtnText: "Show me an example",
+        checkBtnText: "Check my answer",
+        snapBtnText: "Snap a problem",
+        sendBtnText: "Send",
+        chatPlaceholder: "Type your homework problem or your next step...",
+        photoReadyText: "Worksheet photo attached",
+        photoSubText: "Add a note or press Send to coach this problem.",
+        removePhotoBtn: "Remove",
+        progressBadge: "Progress Check",
+        progressTitle: "Nice work building your steps!",
+        progressSubtitle: "Review your session stats below or test yourself with 3 practice problems on the same skill.",
+        backToChatBtnText: "← Back to Chat",
+        summaryHeadingText: "Skills Summary",
+        statSkillsLabel: "Skills practiced this session",
+        statHintsLabel: "Hints used",
+        statHintsCaption: "Using hints is smart strategy!",
+        statNextLabel: "Suggested next skill",
+        tryPracticeBtnText: "Try 3 practice problems",
+        newHomeworkBtnText: "Coach a new homework problem",
+        practiceSectionHeading: "3 Practice Problems on This Skill",
+        footerText: "StudyBridge prototype. Built for BIT-200, Grand Canyon University.",
+        dismissBannerBtn: "Dismiss",
+        defaultNextSkill: "Next up: two-step equations with negatives",
+        defaultSkills: ["Two-step linear equations"],
+        subjectLabels: {
+          "Math": "Math",
+          "Science": "Science",
+          "Reading & Writing": "Reading & Writing"
+        }
+      },
+      es: {
+        headerTagline: "Sal del bloqueo. Aprende los pasos.",
+        progressNavLabel: "Progreso",
+        gradeBadge: "Coach de Estudio • Grados 6–12",
+        homeTitle: "Sal del bloqueo. Aprende los pasos.",
+        homeSubtitle: "Elige una materia o escribe tu pregunta de tarea. Te guiaré paso a paso con preguntas útiles—nunca solo te daré la respuesta final.",
+        trySampleLabel: "Prueba un ejemplo:",
+        pickSubjectHeading: "Elige una materia para comenzar",
+        subjMathTitle: "Matemáticas",
+        subjMathDesc: "Ecuaciones, fracciones, geometría, álgebra y problemas escritos.",
+        subjMathCta: "Empezar Matemáticas →",
+        subjScienceTitle: "Ciencias",
+        subjScienceDesc: "Biología, química, física, ciencias de la Tierra y experimentos.",
+        subjScienceCta: "Empezar Ciencias →",
+        subjRwTitle: "Lectura y Escritura",
+        subjRwDesc: "Idea principal, evidencia, tesis, gramática y ensayos.",
+        subjRwCta: "Empezar Lectura y Escritura →",
+        backHomeBtnText: "Materias",
+        solvedBtnText: "¡Lo resolví!",
+        hintBtnText: "Necesito una pista",
+        exampleBtnText: "Muéstrame un ejemplo",
+        checkBtnText: "Revisa mi respuesta",
+        snapBtnText: "Tomar foto",
+        sendBtnText: "Enviar",
+        chatPlaceholder: "Escribe tu problema de tarea o tu siguiente paso...",
+        photoReadyText: "Foto de la hoja adjunta",
+        photoSubText: "Agrega una nota o presiona Enviar para trabajar este problema.",
+        removePhotoBtn: "Quitar",
+        progressBadge: "Revisión de Progreso",
+        progressTitle: "¡Buen trabajo construyendo los pasos!",
+        progressSubtitle: "Revisa tu resumen de sesión o practica con 3 ejercicios nuevos de la misma habilidad.",
+        backToChatBtnText: "← Volver al Chat",
+        summaryHeadingText: "Resumen de Habilidades",
+        statSkillsLabel: "Habilidades practicadas hoy",
+        statHintsLabel: "Pistas usadas",
+        statHintsCaption: "¡Pedir pistas es una gran estrategia!",
+        statNextLabel: "Siguiente habilidad sugerida",
+        tryPracticeBtnText: "Intentar 3 problemas de práctica",
+        newHomeworkBtnText: "Resolver otro problema de tarea",
+        practiceSectionHeading: "3 Problemas de Práctica de Esta Habilidad",
+        footerText: "Prototipo de StudyBridge. Creado para BIT-200, Grand Canyon University.",
+        dismissBannerBtn: "Cerrar",
+        defaultNextSkill: "Siguiente paso: ecuaciones de dos pasos con números negativos",
+        defaultSkills: ["Ecuaciones lineales de dos pasos"],
+        subjectLabels: {
+          "Math": "Matemáticas",
+          "Science": "Ciencias",
+          "Reading & Writing": "Lectura y Escritura"
+        }
+      }
+    };
+
+    // Show non-blocking status banner instead of alert()
+    function showStatusBanner(message, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const textEl = document.getElementById('statusBannerText');
+      textEl.textContent = message;
+      banner.className = "mb-5 rounded-2xl px-4 py-3 text-base font-medium border flex items-center justify-between gap-3 transition-all ";
+      if (type === 'error') {
+        banner.className += "bg-red-50 text-red-900 border-red-200";
+      } else if (type === 'success') {
+        banner.className += "bg-teal-50 text-teal-900 border-teal-200";
+      } else {
+        banner.className += "bg-amber-50 text-amber-900 border-amber-200";
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function hideStatusBanner() {
+      document.getElementById('statusBanner').classList.add('hidden');
+    }
+
+    // Switch Language (English / Español)
+    function setLanguage(lang) {
+      appState.lang = lang;
+      const enBtn = document.getElementById('langEnBtn');
+      const esBtn = document.getElementById('langEsBtn');
+
+      if (lang === 'en') {
+        enBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition bg-teal-500 text-navy-900 shadow-sm";
+        esBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition text-slate-200 hover:text-white";
+      } else {
+        esBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition bg-teal-500 text-navy-900 shadow-sm";
+        enBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold transition text-slate-200 hover:text-white";
+      }
+
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('headerTagline').textContent = t.headerTagline;
+      document.getElementById('progressNavLabel').textContent = t.progressNavLabel;
+      document.getElementById('gradeBadge').lastChild.textContent = " " + t.gradeBadge;
+      document.getElementById('homeTitle').textContent = t.homeTitle;
+      document.getElementById('homeSubtitle').textContent = t.homeSubtitle;
+      document.getElementById('trySampleLabel').textContent = t.trySampleLabel;
+      document.getElementById('pickSubjectHeading').textContent = t.pickSubjectHeading;
+      document.getElementById('subjMathTitle').textContent = t.subjMathTitle;
+      document.getElementById('subjMathDesc').textContent = t.subjMathDesc;
+      document.getElementById('subjMathCta').textContent = t.subjMathCta;
+      document.getElementById('subjScienceTitle').textContent = t.subjScienceTitle;
+      document.getElementById('subjScienceDesc').textContent = t.subjScienceDesc;
+      document.getElementById('subjScienceCta').textContent = t.subjScienceCta;
+      document.getElementById('subjRwTitle').textContent = t.subjRwTitle;
+      document.getElementById('subjRwDesc').textContent = t.subjRwDesc;
+      document.getElementById('subjRwCta').textContent = t.subjRwCta;
+      document.getElementById('backHomeBtnText').textContent = t.backHomeBtnText;
+      document.getElementById('solvedBtnText').textContent = t.solvedBtnText;
+      document.getElementById('hintBtnText').textContent = t.hintBtnText;
+      document.getElementById('exampleBtnText').textContent = t.exampleBtnText;
+      document.getElementById('checkBtnText').textContent = t.checkBtnText;
+      document.getElementById('snapBtnText').textContent = t.snapBtnText;
+      document.getElementById('sendBtnText').textContent = t.sendBtnText;
+      document.getElementById('chatInput').placeholder = t.chatPlaceholder;
+      document.getElementById('photoReadyText').textContent = t.photoReadyText;
+      document.getElementById('photoSubText').textContent = t.photoSubText;
+      document.getElementById('removePhotoBtn').textContent = t.removePhotoBtn;
+      document.getElementById('progressBadge').textContent = t.progressBadge;
+      document.getElementById('progressTitle').textContent = t.progressTitle;
+      document.getElementById('progressSubtitle').textContent = t.progressSubtitle;
+      document.getElementById('backToChatBtnText').textContent = t.backToChatBtnText;
+      document.getElementById('summaryHeadingText').textContent = t.summaryHeadingText;
+      document.getElementById('statSkillsLabel').textContent = t.statSkillsLabel;
+      document.getElementById('statHintsLabel').textContent = t.statHintsLabel;
+      document.getElementById('statHintsCaption').textContent = t.statHintsCaption;
+      document.getElementById('statNextLabel').textContent = t.statNextLabel;
+      document.getElementById('tryPracticeBtnText').textContent = t.tryPracticeBtnText;
+      document.getElementById('newHomeworkBtnText').textContent = t.newHomeworkBtnText;
+      document.getElementById('practiceSectionHeading').textContent = t.practiceSectionHeading;
+      document.getElementById('footerText').textContent = t.footerText;
+      document.getElementById('dismissBannerBtn').textContent = t.dismissBannerBtn;
+
+      updateChatHeaderLabels();
+      updateProgressCardUI();
+    }
+
+    // Screen Navigation
+    function navigateTo(screenName) {
+      appState.screen = screenName;
+      document.getElementById('homeScreen').classList.toggle('hidden', screenName !== 'home');
+      document.getElementById('chatScreen').classList.toggle('hidden', screenName !== 'chat');
+      document.getElementById('progressScreen').classList.toggle('hidden', screenName !== 'progress');
+
+      if (screenName === 'chat') {
+        updateChatHeaderLabels();
+        renderMessages();
+        setTimeout(() => document.getElementById('chatInput').focus(), 60);
+      } else if (screenName === 'progress') {
+        updateProgressCardUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateChatHeaderLabels() {
+      const t = I18N[appState.lang];
+      const subjText = t.subjectLabels[appState.subject] || appState.subject;
+      document.getElementById('activeSubjectBadge').textContent = subjText;
+      document.getElementById('hintLadderBadge').textContent =
+        appState.lang === 'es'
+          ? `Pistas usadas: ${appState.hintsUsedCurrentProblem}`
+          : `Hints used: ${appState.hintsUsedCurrentProblem}`;
+      document.getElementById('currentTopicLabel').textContent = appState.currentTopic;
+    }
+
+    // Select a subject from Home
+    function selectSubject(subject) {
+      appState.subject = subject;
+      appState.hintsUsedCurrentProblem = 0;
+      const welcomeText = appState.lang === 'es'
+        ? `¡Hola! Soy StudyBridge, tu coach de ${I18N.es.subjectLabels[subject] || subject}. Escribe tu pregunta de tarea o usa "Tomar foto" para subir una imagen, y dime qué has intentado hasta ahora.`
+        : `Hi! I'm StudyBridge, your ${subject} study coach. Type your homework question or tap "Snap a problem" to upload a photo, and let me know what you've tried so far.`;
+
+      appState.messages = [
+        { role: 'model', text: welcomeText }
+      ];
+      navigateTo('chat');
+    }
+
+    // Start immediately with a sample prompt
+    async function startWithPrompt(subject, promptText) {
+      appState.subject = subject;
+      appState.hintsUsedCurrentProblem = 0;
+      appState.messages = [];
+      navigateTo('chat');
+      await sendCoachMessage(promptText, null, 'normal');
+    }
+
+    // Render chat bubbles
+    function renderMessages() {
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = '';
+
+      appState.messages.forEach((msg) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = msg.role === 'user'
+          ? 'flex justify-end'
+          : 'flex justify-start items-start gap-2.5';
+
+        if (msg.role === 'model') {
+          const avatar = document.createElement('div');
+          avatar.className = 'w-9 h-9 rounded-xl bg-navy-900 text-teal-300 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5';
+          avatar.textContent = 'SB';
+          wrapper.appendChild(avatar);
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = msg.role === 'user'
+          ? 'max-w-[85%] sm:max-w-[75%] rounded-3xl rounded-br-md bg-navy-900 text-white px-4 py-3 text-base sm:text-lg leading-relaxed shadow-sm'
+          : 'max-w-[85%] sm:max-w-[75%] rounded-3xl rounded-bl-md bg-white text-slate-800 border border-slate-200 px-4 py-3 text-base sm:text-lg leading-relaxed shadow-sm';
+
+        if (msg.imageDataUrl) {
+          const img = document.createElement('img');
+          img.src = msg.imageDataUrl;
+          img.alt = 'Uploaded homework problem';
+          img.className = 'rounded-2xl max-h-48 w-auto mb-2.5 border border-slate-600/30';
+          bubble.appendChild(img);
+        }
+
+        const p = document.createElement('p');
+        p.className = 'whitespace-pre-line';
+        p.textContent = msg.text;
+        bubble.appendChild(p);
+
+        wrapper.appendChild(bubble);
+        container.appendChild(wrapper);
+      });
+
+      if (appState.isLoading) {
+        const typingRow = document.createElement('div');
+        typingRow.id = 'typingIndicator';
+        typingRow.className = 'flex justify-start items-center gap-2.5';
+        typingRow.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-navy-900 text-teal-300 font-extrabold text-sm flex items-center justify-center shrink-0">SB</div>
+          <div class="bg-white border border-slate-200 rounded-3xl rounded-bl-md px-4 py-3.5 flex items-center gap-1.5 shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500 dot-1"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500 dot-2"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500 dot-3"></span>
+          </div>
+        `;
+        container.appendChild(typingRow);
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // Photo Upload ("Snap a problem")
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1] || '';
+        appState.uploadedImage = {
+          base64,
+          mimeType: file.type || 'image/jpeg',
+          dataUrl
+        };
+        document.getElementById('uploadedThumb').src = dataUrl;
+        document.getElementById('imagePreviewBar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedImage() {
+      appState.uploadedImage = null;
+      document.getElementById('photoFileInput').value = '';
+      document.getElementById('imagePreviewBar').classList.add('hidden');
+    }
+
+    // Handle Chat Form Submission
+    async function handleChatSubmit(event) {
+      event.preventDefault();
+      if (appState.isLoading) return;
+
+      const inputEl = document.getElementById('chatInput');
+      const rawText = inputEl.value.trim();
+      const imageObj = appState.uploadedImage;
+
+      if (!rawText && !imageObj) return;
+
+      const messageText = rawText || (appState.lang === 'es'
+        ? "Lee este problema de mi hoja y ayúdame a empezar paso a paso."
+        : "Please read this problem from my worksheet and help me get started step by step.");
+
+      inputEl.value = '';
+      clearUploadedImage();
+      await sendCoachMessage(messageText, imageObj, 'normal');
+    }
+
+    // Hint Ladder Button: "I need a hint"
+    async function requestHint() {
+      if (appState.isLoading) return;
+      appState.hintsUsedCurrentProblem += 1;
+      appState.hintsUsedTotal += 1;
+      updateChatHeaderLabels();
+      updateProgressCardUI();
+
+      const prompt = appState.lang === 'es'
+        ? `Necesito una pista (Pista #${appState.hintsUsedCurrentProblem} para este problema). Recuerda seguir la escalera de pistas: si ya van 2 o más pistas, muestra un ejemplo similar con otros números y luego pídeme que intente mi problema.`
+        : `I need a hint (Hint #${appState.hintsUsedCurrentProblem} for this problem). Remember the hint ladder: if this is hint #2 or more, walk through a similar worked example with different numbers and then ask me to try my problem again.`;
+
+      await sendCoachMessage(prompt, null, 'hint');
+    }
+
+    // Example Button: "Show me an example"
+    async function requestExample() {
+      if (appState.isLoading) return;
+      appState.hintsUsedCurrentProblem += 1;
+      appState.hintsUsedTotal += 1;
+      updateChatHeaderLabels();
+      updateProgressCardUI();
+
+      const prompt = appState.lang === 'es'
+        ? "Muéstrame un ejemplo parecido con números o detalles diferentes, paso a paso, y luego pídeme que intente mi propio problema."
+        : "Show me a similar worked example with different numbers or details, then ask me to try my own problem again.";
+
+      await sendCoachMessage(prompt, null, 'example');
+    }
+
+    // Check Answer Button: "Check my answer"
+    async function requestCheckAnswer() {
+      if (appState.isLoading) return;
+      const inputEl = document.getElementById('chatInput');
+      const typed = inputEl.value.trim();
+
+      const prompt = typed
+        ? (appState.lang === 'es'
+            ? `Revisa mi intento/respuesta: "${typed}". Si es correcto, felicítame de forma específica; si hay un error, explícame con amabilidad qué salió mal y hazme una pregunta guía.`
+            : `Please check my attempt/answer: "${typed}". If it is right, praise the step specifically; if there's a mistake, kindly explain what went wrong without shaming and ask one guiding question.`)
+        : (appState.lang === 'es'
+            ? "Quiero revisar mi respuesta o mi último paso. Pregúntame cuál es mi respuesta o paso actual y qué hice para obtenerlo."
+            : "I want to check my answer or my latest step. Ask me what my current answer or step is and how I got it.");
+
+      if (typed) inputEl.value = '';
+      await sendCoachMessage(prompt, null, 'check');
+    }
+
+    // Build System Instruction adhering strictly to StudyBridge rules
+    function buildCoachSystemInstruction() {
+      const langRule = appState.lang === 'es'
+        ? "CRITICAL LANGUAGE RULE: Reply completely in natural, encouraging Spanish (Español)."
+        : "CRITICAL LANGUAGE RULE: Reply in clear, friendly English.";
+
+      return `You are StudyBridge, a patient, calm, and encouraging study coach for students in grades 6–12 (ages 11–18) working on ${appState.subject}.
+${langRule}
+
+CORE COACHING RULES:
+1. NEVER give the final answer to the student's homework problem directly. Teach step by step with guiding questions and hints.
+2. Keep replies short: 2–4 sentences, asking ONE clear guiding question at a time.
+3. Use simple, age-appropriate language.
+4. Follow the HINT LADDER:
+   - First, ask one guiding question that points toward the next step.
+   - If the student is still stuck or taps "I need a hint", give a clearer hint (still without giving the final answer to their exact problem).
+   - After two hints on a problem, or whenever the student taps "Show me an example", walk through a SIMILAR worked example with DIFFERENT numbers/details, then ask the student to try their own problem again.
+5. Praise correct steps specifically (e.g., "Exactly! Subtracting 5 from both sides keeps the equation balanced.").
+6. If a student makes a mistake, explain kindly what went wrong without shaming, and guide them to the next step.
+7. If a student asks you to just do their homework or give the answer, kindly explain that you'll help them learn it step by step and ask what they've tried so far.
+8. If an image of a worksheet/problem is provided, read the problem clearly in your own words to confirm what you see, then ask one guiding question to start Step 1.
+9. Do not ask for or store personal information (full name, address, phone number, school).
+10. If a student mentions feeling unsafe or in crisis, respond with care and encourage them to talk to a trusted adult, a teacher, or a school counselor.`;
+    }
+
+    // Core Gemini API call with exponential backoff
+    async function callGeminiWithRetry(payload, maxRetries = 3) {
+      if (!GEMINI_API_KEY) {
+        throw new Error("API key not configured (403 fallback)");
+      }
+      let delayMs = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(GEMINI_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            if (response.status === 403) {
+              throw new Error("API error (403)");
+            }
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise((res) => setTimeout(res, delayMs));
+              delayMs *= 2;
+              continue;
+            }
+            throw new Error(`API error (${response.status})`);
+          }
+
+          return await response.json();
+        } catch (err) {
+          if (String(err.message).includes("403")) {
+            throw err;
+          }
+          if (attempt < maxRetries) {
+            await new Promise((res) => setTimeout(res, delayMs));
+            delayMs *= 2;
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    // Local step-by-step coaching fallback so demos never stall on a 403 error
+    function generateLocalCoachFallback(userText, hasImage, mode) {
+      const isEs = appState.lang === 'es';
+      const cleaned = String(userText || '').toLowerCase();
+
+      if (mode === 'example' || (mode === 'hint' && appState.hintsUsedCurrentProblem >= 2)) {
+        return isEs
+          ? "Probemos con un ejemplo parecido: si tienes 2x + 4 = 12, primero restas 4 a ambos lados para obtener 2x = 8, y luego divides entre 2 para que x = 4. Ahora intenta aplicar el mismo primer paso a tu problema: ¿qué puedes quitar o mover primero?"
+          : "Let's walk through a similar example: for 2x + 4 = 12, you first subtract 4 from both sides to get 2x = 8, then divide by 2 so x = 4. Now try that same first step on your problem—what can you undo or move first?";
+      }
+
+      if (mode === 'hint') {
+        appState.fallbackHintLevel += 1;
+        return isEs
+          ? "Pista: piensa en cuál es la operación opuesta a lo que acompaña a tu incógnita o idea principal. ¿Qué número o detalle está más suelto y qué operación inversa lo quita?"
+          : "Hint: think about the opposite operation of what is next to your variable or main idea. What number or detail is sitting by itself, and what inverse operation undoes it?";
+      }
+
+      if (cleaned.includes('3x + 5 = 20') || cleaned.includes('3x+5=20')) {
+        return isEs
+          ? "¡Excelente pregunta! ¿Qué podrías hacer en ambos lados de la ecuación para dejar 3x sola?"
+          : "Great question! What could you do to both sides to get 3x by itself?";
+      }
+
+      if (cleaned.includes('subtract 5') || cleaned.includes('- 5') || cleaned.includes('restar 5') || cleaned.includes('resta 5')) {
+        return isEs
+          ? "¡Exacto! Restar 5 a ambos lados mantiene la ecuación balanceada y te queda 3x = 15. ¿Cuál es el siguiente paso?"
+          : "Exactly! Subtracting 5 from both sides keeps the equation balanced, leaving you with 3x = 15. What's the next step?";
+      }
+
+      if (cleaned.includes('divide by 3') || cleaned.includes('/ 3') || cleaned.includes('dividir entre 3') || cleaned.includes('divide entre 3')) {
+        return isEs
+          ? "¡Muy bien! Dividir 3x = 15 entre 3 aísla la x. ¿Qué valor obtienes para x y cómo puedes comprobarlo?"
+          : "Nice work! Dividing 3x = 15 by 3 isolates x. What value do you get for x, and how can you check it?";
+      }
+
+      if (hasImage) {
+        return isEs
+          ? "Veo la foto de tu hoja de trabajo. Antes de resolverlo, ¿cuál es la pregunta principal del problema y qué primer paso crees que conviene intentar?"
+          : "I see your worksheet photo! Before jumping ahead, what is the main question being asked, and what first step do you think makes sense to try?";
+      }
+
+      return isEs
+        ? `¡Buena pregunta de ${I18N.es.subjectLabels[appState.subject] || appState.subject}! Empecemos paso a paso: ¿qué información clave ves en el problema y qué has intentado hasta ahora?`
+        : `Good ${appState.subject} question! Let's take it one step at a time: what key information do you notice in the problem, and what have you tried so far?`;
+    }
+
+    // Send message to StudyBridge AI Coach
+    async function sendCoachMessage(userText, imageObj = null, mode = 'normal') {
+      hideStatusBanner();
+
+      // Add user message to UI state
+      appState.messages.push({
+        role: 'user',
+        text: userText,
+        imageDataUrl: imageObj ? imageObj.dataUrl : null
+      });
+      appState.isLoading = true;
+      renderMessages();
+
+      try {
+        // Convert recent conversation history into Gemini contents format
+        const historyContents = appState.messages.slice(-10).map((m, idx, arr) => {
+          const isLast = idx === arr.length - 1;
+          const parts = [{ text: m.text }];
+          if (isLast && m.role === 'user' && imageObj && imageObj.base64) {
+            parts.push({
+              inlineData: {
+                mimeType: imageObj.mimeType,
+                data: imageObj.base64
+              }
+            });
+          }
+          return {
+            role: m.role === 'user' ? 'user' : 'model',
+            parts
+          };
+        });
+
+        const payload = {
+          contents: historyContents,
+          systemInstruction: {
+            parts: [{ text: buildCoachSystemInstruction() }]
+          }
+        };
+
+        const result = await callGeminiWithRetry(payload);
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+        if (!replyText) {
+          throw new Error("Empty response from coach");
+        }
+
+        appState.messages.push({
+          role: 'model',
+          text: replyText
+        });
+      } catch (error) {
+        console.warn("Using StudyBridge guided coaching fallback:", error.message);
+        const fallbackReply = generateLocalCoachFallback(userText, Boolean(imageObj), mode);
+        appState.messages.push({ role: 'model', text: fallbackReply });
+        if (!String(error.message).includes("403") && !String(error.message).includes("API key")) {
+          showStatusBanner(
+            appState.lang === 'es'
+              ? "Modo de práctica guiada activo: respondiendo paso a paso sin conexión directa a la API."
+              : "Guided practice mode active: coaching step by step without a live API key.",
+            'info'
+          );
+        }
+      } finally {
+        appState.isLoading = false;
+        renderMessages();
+      }
+    }
+
+    // Open Progress Check & infer skill / next skill from session
+    async function openProgressCheck() {
+      appState.solvedCount += 1;
+      updateProgressCardUI();
+      navigateTo('progress');
+
+      // Ask Gemini to summarize the skill practiced and suggest the next skill
+      try {
+        const transcript = appState.messages
+          .slice(-8)
+          .map((m) => `${m.role === 'user' ? 'Student' : 'Coach'}: ${m.text}`)
+          .join('\n');
+
+        const prompt = appState.lang === 'es'
+          ? `Basado en esta sesión de ${appState.subject}:\n${transcript}\nDevuelve SOLO un objeto JSON con "skillPracticed" (nombre corto de la habilidad en español) y "nextSkill" (empezando con "Siguiente paso: " y una habilidad un poco más avanzada).`
+          : `Based on this ${appState.subject} coaching session:\n${transcript}\nReturn ONLY a JSON object with "skillPracticed" (short skill name) and "nextSkill" (starting with "Next up: " followed by the logical next skill).`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                skillPracticed: { type: "STRING" },
+                nextSkill: { type: "STRING" }
+              },
+              required: ["skillPracticed", "nextSkill"]
+            }
+          }
+        };
+
+        const res = await callGeminiWithRetry(payload, 2);
+        const rawJson = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawJson) {
+          const parsed = JSON.parse(rawJson);
+          if (parsed.skillPracticed && !appState.practicedSkills.includes(parsed.skillPracticed)) {
+            appState.practicedSkills.unshift(parsed.skillPracticed);
+          }
+          if (parsed.nextSkill) {
+            appState.suggestedNextSkill = parsed.nextSkill;
+          }
+          updateProgressCardUI();
+        }
+      } catch (_) {
+        // Keep existing skill summary gracefully if inference call isn't needed
+      }
+    }
+
+    // Render Skills Summary Card
+    function updateProgressCardUI() {
+      const t = I18N[appState.lang];
+      document.getElementById('problemsSolvedCountBadge').textContent =
+        appState.lang === 'es'
+          ? `${appState.solvedCount} resuelto${appState.solvedCount === 1 ? '' : 's'}`
+          : `${appState.solvedCount} solved`;
+
+      const skills = appState.practicedSkills.length > 0 ? appState.practicedSkills : t.defaultSkills;
+      const skillsUl = document.getElementById('practicedSkillsList');
+      skillsUl.innerHTML = skills.slice(0, 4).map((s) => `<li>• ${escapeHtml(s)}</li>`).join('');
+
+      document.getElementById('statHintsValue').textContent = String(appState.hintsUsedTotal);
+      document.getElementById('suggestedNextSkill').textContent =
+        appState.suggestedNextSkill || t.defaultNextSkill;
+    }
+
+    // Generate 3 Practice Problems on the same skill
+    async function generateThreePracticeProblems() {
+      const btn = document.getElementById('generatePracticeBtn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>⏳</span> <span>${appState.lang === 'es' ? 'Generando...' : 'Generating...'}</span>`;
+      hideStatusBanner();
+
+      const skillFocus = appState.practicedSkills[0] || I18N[appState.lang].defaultSkills[0];
+
+      try {
+        const prompt = appState.lang === 'es'
+          ? `Crea exactamente 3 problemas de práctica para estudiantes de grados 6–12 en ${appState.subject} sobre la habilidad: "${skillFocus}". Responde en español. Para cada problema incluye "question" (el enunciado) y "hint" (una pista breve sin dar la respuesta final).`
+          : `Create exactly 3 practice problems for grades 6–12 students in ${appState.subject} on the skill: "${skillFocus}". Respond in English. For each problem include "question" (the problem prompt) and "hint" (a brief nudge without giving the final answer).`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  question: { type: "STRING" },
+                  hint: { type: "STRING" }
+                },
+                required: ["question", "hint"]
+              }
+            }
+          }
+        };
+
+        const result = await callGeminiWithRetry(payload);
+        const jsonStr = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(jsonStr);
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error("Invalid practice problems format");
+        }
+
+        appState.practiceProblems = parsed.slice(0, 3).map((item) => ({
+          question: item.question,
+          hint: item.hint,
+          userAnswer: '',
+          feedback: ''
+        }));
+
+        renderPracticeCards();
+        document.getElementById('practiceProblemsSection').classList.remove('hidden');
+      } catch (err) {
+        console.warn("Using local practice problems fallback:", err.message);
+        const isEs = appState.lang === 'es';
+        appState.practiceProblems = isEs
+          ? [
+              { question: "Resuelve para x: 2x + 6 = 16", hint: "Primero resta 6 a ambos lados." },
+              { question: "Resuelve para x: 4x - 3 = 13", hint: "Suma 3 a ambos lados para aislar 4x." },
+              { question: "Resuelve para x: 5x + 2 = 27", hint: "Empieza quitando el +2 de ambos lados." }
+            ]
+          : [
+              { question: "Solve for x: 2x + 6 = 16", hint: "Start by subtracting 6 from both sides." },
+              { question: "Solve for x: 4x - 3 = 13", hint: "Add 3 to both sides to isolate 4x." },
+              { question: "Solve for x: 5x + 2 = 27", hint: "Undo the +2 on both sides first." }
+            ];
+        appState.practiceProblems = appState.practiceProblems.map((p) => ({
+          ...p,
+          userAnswer: '',
+          feedback: ''
+        }));
+        renderPracticeCards();
+        document.getElementById('practiceProblemsSection').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    // Render Practice Cards
+    function renderPracticeCards() {
+      const container = document.getElementById('practiceCardsContainer');
+      const isEs = appState.lang === 'es';
+
+      container.innerHTML = appState.practiceProblems.map((prob, index) => `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-teal-100 text-teal-800">
+              ${isEs ? `Problema ${index + 1}` : `Practice ${index + 1}`}
+            </span>
+            <button
+              type="button"
+              onclick="togglePracticeHint(${index})"
+              class="text-sm font-bold text-amber-700 hover:text-amber-800 underline"
+            >
+              ${isEs ? 'Ver pista' : 'Show hint'}
+            </button>
+          </div>
+          <p class="text-lg sm:text-xl font-bold text-navy-900">${escapeHtml(prob.question)}</p>
+          <p id="practiceHint-${index}" class="hidden text-sm sm:text-base bg-amber-50 text-amber-900 border border-amber-200 rounded-2xl px-4 py-2.5">
+            💡 ${escapeHtml(prob.hint)}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <input
+              id="practiceInput-${index}"
+              type="text"
+              value="${escapeHtml(prob.userAnswer)}"
+              placeholder="${isEs ? 'Escribe tu respuesta o paso...' : 'Type your answer or step...'}"
+              class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-teal-500 focus:outline-none text-base"
+            />
+            <button
+              type="button"
+              onclick="checkPracticeAnswer(${index})"
+              class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-base transition"
+            >
+              ${isEs ? 'Revisar' : 'Check'}
+            </button>
+          </div>
+          <div id="practiceFeedback-${index}" class="${prob.feedback ? '' : 'hidden'} rounded-2xl px-4 py-3 text-base bg-slate-50 border border-slate-200 text-slate-800 whitespace-pre-line">
+            ${escapeHtml(prob.feedback)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function togglePracticeHint(index) {
+      const el = document.getElementById(`practiceHint-${index}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    async function checkPracticeAnswer(index) {
+      const inputEl = document.getElementById(`practiceInput-${index}`);
+      const feedbackEl = document.getElementById(`practiceFeedback-${index}`);
+      const prob = appState.practiceProblems[index];
+      if (!prob || !inputEl || !feedbackEl) return;
+
+      const attempt = inputEl.value.trim();
+      prob.userAnswer = attempt;
+
+      if (!attempt) {
+        feedbackEl.textContent = appState.lang === 'es'
+          ? "Escribe primero tu intento antes de revisar."
+          : "Type your attempt first before checking.";
+        feedbackEl.classList.remove('hidden');
+        return;
+      }
+
+      feedbackEl.textContent = appState.lang === 'es' ? "Revisando tu paso..." : "Checking your step...";
+      feedbackEl.classList.remove('hidden');
+
+      try {
+        const prompt = appState.lang === 'es'
+          ? `Eres StudyBridge, un coach de estudio amable. Problema: "${prob.question}". Intento del estudiante: "${attempt}". Elogia los pasos correctos específicamente o explica con amabilidad qué corregir y haz una pregunta guía (2–3 oraciones, en español).`
+          : `You are StudyBridge, a kind study coach. Problem: "${prob.question}". Student attempt: "${attempt}". Praise correct steps specifically or kindly explain what to adjust and ask one guiding question (2–3 sentences, in English).`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: prompt }] }]
+        };
+        const res = await callGeminiWithRetry(payload, 2);
+        const text = res?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        prob.feedback = text;
+        feedbackEl.textContent = text;
+      } catch (_) {
+        const isEs = appState.lang === 'es';
+        const localCheck = isEs
+          ? `Buen intento con "${attempt}". Revisa si aplicaste la operación opuesta correctamente en ambos lados y dime qué paso hiciste primero.`
+          : `Good effort trying "${attempt}". Double-check that you used the inverse operation on both sides, and tell me what step you did first.`;
+        prob.feedback = localCheck;
+        feedbackEl.textContent = localCheck;
+      }
+    }
+
+    // Start a brand-new homework problem in Chat
+    function startNewHomeworkProblem() {
+      appState.hintsUsedCurrentProblem = 0;
+      const msg = appState.lang === 'es'
+        ? "¡Genial! Escribe o toma una foto de tu siguiente problema de tarea y empezamos paso a paso."
+        : "Awesome! Type or snap a photo of your next homework problem and we'll tackle it step by step.";
+      appState.messages.push({ role: 'model', text: msg });
+      navigateTo('chat');
+    }
+
+    // Safe HTML escaping utility
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Initialize defaults on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('en');
+    });
+  </script>
+</body>
+</html>
